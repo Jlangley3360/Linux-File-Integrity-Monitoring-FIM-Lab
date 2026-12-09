@@ -30,7 +30,7 @@ All times below are local Eastern Standard Time (UTC-05:00), based on the termin
 | Date / time | Activity | Evidence |
 | --- | --- | --- |
 | Dec 8, 20:18:03 | Final pre-incident checksum manifest generated | Baseline timestamp in unified diff |
-| After 20:18, before 20:21 | Three original files verified successfully; simulated changes then introduced | [Baseline and simulation screenshot](screenshot2.png) |
+| After 20:18, before 20:21 | Three original files verified successfully; simulated changes then introduced | [Baseline and simulation screenshot](Screenshot2.png) |
 | Dec 8, 20:21 | Checksum verification output saved | `verification.log` modification time |
 | Dec 8, 20:21:41 | Current checksum manifest generated | Current snapshot timestamp in unified diff |
 | Dec 8, 20:22 | Snapshot differences saved | `changes.diff` modification time |
@@ -94,11 +94,11 @@ SHA-256 values below are transcribed from the supplied terminal screenshots. A m
 | `evidence/current.sha256` | Current file checksums following simulation |
 | `evidence/verification.log` | Checksum verification output and errors |
 | `evidence/changes.diff` | Original and current snapshot differences |
-| [Setup screenshot](screenshot1.png) | Environment creation and initial troubleshooting |
-| [Baseline screenshot](screenshot2.png) | Successful verification and simulated changes |
-| [Investigation screenshot](screenshot3.png) | Detection, comparison and evidence inventory |
+| [Setup screenshot](Screenshot1.png) | Environment creation and initial troubleshooting |
+| [Baseline screenshot](Screenshot2.png) | Successful verification and simulated changes |
+| [Investigation screenshot](Screenshot3.png) | Detection, comparison and evidence inventory |
 
-![Final investigation evidence](screenshot3.png)
+![Final investigation evidence](Screenshot3.png)
 
 The exercise retained local evidence artifacts. The original raw evidence files should be copied from the lab machine for the portfolio; the screenshots are not a substitute for those originals. Formal evidence hashing, access logging and chain-of-custody documentation were not performed.
 
