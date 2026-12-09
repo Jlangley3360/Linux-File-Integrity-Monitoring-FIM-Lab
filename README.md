@@ -66,101 +66,131 @@ All three simulated unauthorized changes were successfully identified through ha
 
 This lab strengthened my practical understanding of Linux, cryptographic hashing, file integrity monitoring, and digital forensic investigation. It also demonstrated how foundational Linux utilities can be used to identify unauthorized changes and collect evidence during a security incident.
 
-# Security Incident Report – File Integrity Violation
+# Incident Report — Simulated Linux File Integrity Violation
 
-## Incident Information
+## 1. Incident record
 
-- **Incident ID:** INC-001
-- **Date:** December 8, 2026
-- **Analyst:** Joshua Langley
-- **Incident Type:** Unauthorized File Modification
-- **Simulated Severity:** High
-- **Environment:** Linux Cybersecurity Lab
-- **Status:** Investigation Complete
+| Field | Details |
+| --- | --- |
+| Incident ID | FIM-2026-1208-01 (lab-assigned) |
+| Date | December 8, 2026 |
+| Analyst | Joshua Langley |
+| Incident type | Simulated unauthorized file modification, deletion and creation |
+| Environment | Isolated Linux lab directory containing mock configuration files |
+| Exercise status | Detection and evidence collection completed |
+| Overall illustrative severity | High |
+| Production impact | None; no live services or accounts were modified |
 
-## Executive Summary
+## 2. Executive summary
 
-A simulated security incident was conducted within a controlled Linux environment to evaluate the effectiveness of SHA-256 hashing and file integrity monitoring.
+A controlled file integrity monitoring exercise was performed to evaluate whether SHA-256 checksum verification and file snapshot comparison could detect unauthorized changes to security-related files. A verified baseline containing three files was established before the simulated incident.
 
-During the investigation, three unauthorized changes were identified involving the modification of an SSH configuration file, deletion of a firewall configuration file, and creation of an unauthorized configuration file.
+The subsequent investigation confirmed one deleted file, one modified file, one newly created file and one unchanged file. The checksum verification detected the deletion and modification; comparison of the original and current snapshots identified the unexpected new file. Verification results and snapshot differences were recorded for review.
 
-## Incident Timeline
+The exercise successfully demonstrated integrity violation detection. No real intrusion, unauthorized access, firewall failure or data compromise was established.
 
-| Time (EST) | Event |
-|---|---|
-| 8:18 PM | Original file integrity baseline established. |
-| After 8:18 PM | Unauthorized file changes simulated. |
-| 8:21 PM | Integrity violations detected and verification results recorded. |
-| 8:21 PM | Current file snapshot generated. |
-| 8:22 PM | Baseline comparison and investigation evidence saved. |
+## 3. Scope and timeline
 
-## Technical Findings
+Scope: `~/labs/files-integrity-lab/monitored/` and its associated `evidence/` directory. The mock files were intentionally changed by the analyst for this exercise.
 
-### Finding 1: Unauthorized SSH Configuration Modification
+All times below are local Eastern Standard Time (UTC-05:00), based on the terminal screenshot and file timestamps. Minute-level events are approximate where exact times are not visible.
 
-- **Affected File:** sshd_config
-- **Severity:** High
-- **Description:** The simulated PermitRootLogin setting was changed from no to yes.
-- **Detection Method:** SHA-256 checksum mismatch.
-- **Potential Impact:** If applied to a production SSH service, this change could increase the risk of unauthorized privileged access.
+| Date / time | Activity | Evidence |
+| --- | --- | --- |
+| Dec 8, 20:18:03 | Final pre-incident checksum manifest generated | Baseline timestamp in unified diff |
+| After 20:18, before 20:21 | Three original files verified successfully; simulated changes then introduced | [Baseline and simulation screenshot](Screenshot2.png) |
+| Dec 8, 20:21 | Checksum verification output saved | `verification.log` modification time |
+| Dec 8, 20:21:41 | Current checksum manifest generated | Current snapshot timestamp in unified diff |
+| Dec 8, 20:22 | Snapshot differences saved | `changes.diff` modification time |
 
-### Finding 2: Security Configuration Deletion
+An earlier setup attempt involved filename and redirection errors. The final baseline was rebuilt and all three files were verified before the recorded simulation. The earlier `baseline.sha56` file is not used as the authoritative baseline.
 
-- **Affected File:** security.conf
-- **Severity:** High
-- **Description:** The simulated firewall configuration file was deleted.
-- **Detection Method:** File integrity verification returned a failed read error.
-- **Potential Impact:** Loss of security configuration or disruption of protective controls in a production environment.
+## 4. Technical findings
 
-### Finding 3: Unauthorized File Creation
+### Finding 1 — Deleted security configuration
 
-- **Affected File:** rogue.conf
-- **Severity:** Medium
-- **Description:** An unauthorized configuration file containing simulated account information was created.
-- **Detection Method:** Comparison of baseline and current file snapshots.
-- **Potential Impact:** Potential unauthorized configuration changes or persistence if associated with an active service.
+- **File:** `monitored/security.conf`
+- **Original contents:** `firewall=enabled`
+- **Observed result:** `FAILED open or read`; terminal also reported `No such file or directory`.
+- **Analysis:** Present in the baseline but absent from the current snapshot. The file was intentionally deleted during the simulation.
+- **Potential impact:** Loss of a real security configuration could affect control availability or behavior, depending on the application. No operational firewall impact occurred here.
+- **Illustrative severity:** High.
 
-### Finding 4: Unchanged File
+### Finding 2 — Modified SSH configuration
 
-- **Affected File:** users.conf
-- **Status:** Integrity Verified
-- **Description:** The file maintained its original SHA-256 hash. No content modifications were detected.
+- **File:** `monitored/sshd_config`
+- **Original contents:** `PermitRootLogin no`
+- **Modified contents:** `PermitRootLogin yes`
+- **Observed result:** `FAILED`; original and current SHA-256 hashes differ.
+- **Analysis:** The file remains present but its contents were modified.
+- **Potential impact:** If applied to a live SSH service, permitting root login could increase exposure to privileged access, depending on the effective configuration and authentication controls. No live SSH configuration was modified or reloaded in this exercise.
+- **Illustrative severity:** High.
 
-## Evidence Collected
+### Finding 3 — Unexpected file creation
 
-- baseline.sha256 – Original file integrity baseline.
-- current.sha256 – Post-incident file snapshot.
-- verification.log – Integrity verification results.
-- changes.diff – Comparison of original and current file hashes.
-- Terminal screenshots documenting the investigation.
+- **File:** `monitored/rogue.conf`
+- **Contents:** `unauthorized account`
+- **Observed result:** Present in current snapshot; absent from baseline.
+- **Analysis:** The original checksum verification did not report the file because it only checks listed entries. Snapshot comparison detected its creation.
+- **Potential impact:** Unexpected files may indicate unauthorized changes, persistence attempts or policy violations, depending on their contents and whether an application uses them. No actual account was created and no persistence was demonstrated here.
+- **Illustrative severity:** Medium.
 
-## Recommended Remediation
+### Finding 4 — Unchanged user configuration
 
-1. Preserve investigation evidence.
-2. Restore modified configurations from trusted backups.
-3. Recover deleted security configuration files.
-4. Investigate and remove unauthorized files.
-5. Restrict write permissions on critical configuration files.
-6. Protect security baselines from unauthorized modification.
-7. Implement automated file integrity monitoring.
-8. Forward integrity alerts to a centralized SIEM platform.
+- **File:** `monitored/users.conf`
+- **Contents:** `admin:authorized`
+- **Observed result:** `OK`; matching hashes in both manifests.
+- **Analysis:** No content change was detected for this file at the time of verification. This does not establish that all user accounts, permissions or system activity were unchanged.
+- **Illustrative severity:** None.
 
-## MITRE ATT&CK Relevance
+## 5. File hash evidence
 
-The simulated activity demonstrates concepts associated with:
+SHA-256 values below are transcribed from the supplied terminal screenshots. A missing value indicates the file was absent from that snapshot. The digests can also be reproduced from the mock file contents documented in the README, including the trailing newline written by `echo`.
 
-- **T1565.001:** Stored Data Manipulation
-- **T1070.004:** File Deletion
-- **T1562.001:** Impair Defenses
+| File | Baseline SHA-256 | Current SHA-256 |
+| --- | --- | --- |
+| `security.conf` | `f9906af395d0ee704a68d793b52136ba5a2539b58b92fb5187c9cf5e0a0a3127` | Absent |
+| `sshd_config` | `44c91857f34b1ec68e246ebcbad66c4b9380b41c3490c719bdfd6696ba7b40b5` | `e7be8a5b180550215af6a66239c484957fea9f7f8102b15185b0361b53c30657` |
+| `rogue.conf` | Absent | `e7159ec2361a411c12f67bf38f6d3f0776ebf26582f2277d9e5f7264031a47f1` |
+| `users.conf` | `5ce461ba0d604d91af3aba39e29a69d27032e58fb20f8863056efd5affdb7130` | `5ce461ba0d604d91af3aba39e29a69d27032e58fb20f8863056efd5affdb7130` |
 
-These mappings are illustrative of potential adversary behavior rather than confirmed attack techniques.
+## 6. Investigation evidence inventory
 
-## Conclusion
+| Artifact | Recorded purpose |
+| --- | --- |
+| `evidence/baseline.sha256` | Original verified file checksums |
+| `evidence/current.sha256` | Current file checksums following simulation |
+| `evidence/verification.log` | Checksum verification output and errors |
+| `evidence/changes.diff` | Original and current snapshot differences |
+| [Setup screenshot](Screenshot1.png) | Environment creation and initial troubleshooting |
+| [Baseline screenshot](Screenshot2.png) | Successful verification and simulated changes |
+| [Investigation screenshot](Screenshot3.png) | Detection, comparison and evidence inventory |
 
-The investigation successfully identified all three simulated unauthorized changes using SHA-256 hash verification and file snapshot comparison.
+![Final investigation evidence](Screenshot3.png)
 
-The results demonstrate the importance of file integrity monitoring, security baseline protection, and forensic evidence collection in cybersecurity operations.
+The exercise retained local evidence artifacts. The original raw evidence files should be copied from the lab machine for the portfolio; the screenshots are not a substitute for those originals. Formal evidence hashing, access logging and chain-of-custody documentation were not performed.
 
-No production systems were affected. Remediation and automated monitoring were recommended but not implemented as part of this lab.
+## 7. Root cause and impact assessment
 
-All activities were performed within a controlled, simulated lab environment.
+**Root cause:** The analyst deliberately changed the mock files as part of a controlled simulation. In a real incident, checksum mismatches alone would not establish the actor, cause, intent or time of modification. Additional authentication logs, file metadata, process records and other telemetry would be necessary.
+
+**Observed impact:** Integrity of two original mock files was affected, and an unexpected file appeared. The remaining original file matched its baseline. No confidentiality breach, production service disruption or actual privilege escalation was observed.
+
+## 8. Recommended response and remediation
+
+For an analogous real-world incident, the following actions would be appropriate, subject to organizational incident response procedures:
+
+1. Preserve relevant file copies, baseline records, logs and metadata before remediation.
+2. Investigate whether the changes were authorized, including review of change tickets and privileged access records.
+3. Assess exposure and contain affected systems when warranted.
+4. Restore deleted or modified configurations from a verified, trusted source and quarantine unexpected files as appropriate after evidence preservation.
+5. Recheck file integrity and validate the affected services and security controls.
+6. Document root cause, strengthen baseline protection and implement alerting for future unauthorized changes.
+
+These steps are recommendations. Containment, restoration, eradication and post-restoration verification were not executed as part of the documented lab.
+
+## 9. Closure and lessons learned
+
+The exercise achieved its detection and evidence-collection objectives. All three planned unauthorized changes were identified. The most important lesson was that checking existing hashes is not sufficient to identify newly created files; a separate inventory or snapshot comparison is necessary.
+
+A protected baseline, automated monitoring, explicit error handling and centralized logging would improve the reliability of this method in a larger environment. The lab remains a manual simulation and does not establish the effectiveness of a production FIM deployment.
